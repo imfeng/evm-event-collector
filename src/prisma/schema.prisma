@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model EvmSyncState {
+  id                     Int      @id @default(autoincrement())
+  chainId                Int
+  key                    String   @db.VarChar(200)
+  startBlock             Int
+  lastSyncedBlockNumber  Int
+  updatedAt              DateTime @updatedAt
+
+  @@unique([chainId, key])
+}
+
+model EvmEvent {
+  id          Int      @id @default(autoincrement())
+  chainId     Int
+  txHash      String   @db.VarChar(66)
+  blockNumber Int
+  logIndex    Int
+
+  type        String   @db.VarChar(100)
+  contract    String   @db.VarChar(42)
+  eventName   String   @db.VarChar(100)
+  args        Json
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  @@unique([chainId, txHash, logIndex])
+}
